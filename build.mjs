@@ -1,8 +1,8 @@
-// 개인정보처리방침 원본(md)을 언어별 HTML 페이지로 만든다.
+// 개인정보처리방침·지원 페이지 원본(md)을 언어별 HTML 페이지로 만든다.
 //
-//   node build.mjs <원본.md> <앱 폴더 이름>
+//   node build.mjs <원본.md> <앱 폴더 이름> [페이지 종류: privacy(기본) | support]
 //
-// 결과: <앱 폴더>/privacy/ko|ja|en/index.html
+// 결과: <앱 폴더>/<페이지 종류>/ko|ja|en/index.html
 // 원본은 "## 한국어", "## 日本語", "## English" 세 부분으로 나뉘어 있어야 한다.
 // 첫 "## " 앞의 내용(초안 메모)은 공개 페이지에 넣지 않는다.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -15,9 +15,9 @@ const LANGS = [
   { code: 'en', name: 'English' },
 ];
 
-const [source, app] = process.argv.slice(2);
-if (!source || !/^[a-z0-9-]+$/.test(app ?? '')) {
-  console.error('사용법: node build.mjs <원본.md> <앱 폴더 이름(영문 소문자, 숫자, -)>');
+const [source, app, kind = 'privacy'] = process.argv.slice(2);
+if (!source || !/^[a-z0-9-]+$/.test(app ?? '') || !['privacy', 'support'].includes(kind)) {
+  console.error('사용법: node build.mjs <원본.md> <앱 폴더 이름(영문 소문자, 숫자, -)> [privacy | support]');
   process.exit(1);
 }
 
@@ -120,8 +120,8 @@ const pages = LANGS.map((lang) => {
 
 const root = dirname(fileURLToPath(import.meta.url));
 for (const { lang, html } of pages) {
-  const dir = join(root, app, 'privacy', lang.code);
+  const dir = join(root, app, kind, lang.code);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), html);
-  console.log(`${app}/privacy/${lang.code}/`);
+  console.log(`${app}/${kind}/${lang.code}/`);
 }
